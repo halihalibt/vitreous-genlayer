@@ -127,7 +127,7 @@ export const DICTIONARY: Record<Locale, VitreousDict> = {
     escrowStatusExecuted: "CLAWBACK EXECUTED ON-CHAIN",
     clawbackWindowLabel: "CLAWBACK TRIGGER // NECROTIC TERMINATION",
     slidePrompt: "SLIDE GLASS LATCH RIGHT TO RECLAIM DAO ESCROW",
-    slideConfirmed: "CLAWBACK FINALIZED · RETURNED TO DAO VAULT",
+    slideConfirmed: "CLAWBACK FINALIZED · DECISION RECORDED",
     slideExecuting: "EXECUTING ON-CHAIN CLAWBACK...",
     selectNecroticHint: "Audit a stalled protocol at 2000m or inspect ZERO_ROUTER below.",
 
@@ -157,7 +157,7 @@ export const DICTIONARY: Record<Locale, VitreousDict> = {
       "No EVM browser wallet detected. Install MetaMask, Rabby, OKX, or Bitget Wallet to unseal the airlock.",
     disconnect: "SEAL & EXIT",
     switchStudioNet: "PRESSURIZE TO STUDIONET (61999)",
-    gaslessHint: "0 GEN REQUIRED // GASLESS EXECUTION ON STUDIONET",
+    gaslessHint: "STUDIONET PROTOCOL FEES // TEST GEN",
     audioOn: "Hydrophone Sonar Active",
     audioOff: "Hydrophone Muted",
 
@@ -214,7 +214,7 @@ export const DICTIONARY: Record<Locale, VitreousDict> = {
     escrowStatusExecuted: "链上资金追回已执行完毕",
     clawbackWindowLabel: "物理推栓 // 坏死协议拨款清算",
     slidePrompt: "按住并向右推到底，拉断封条追回 DAO 拨款",
-    slideConfirmed: "拨款已成功追回并原路退回 DAO 金库",
+    slideConfirmed: "追回决定已在链上确认",
     slideExecuting: "正在向 StudioNet 广播追回指令...",
     selectNecroticHint: "可在 2000m 对停摆项目复检，或直接检视下方 ZERO_ROUTER 标本。",
 
@@ -244,7 +244,7 @@ export const DICTIONARY: Record<Locale, VitreousDict> = {
       "未检测到 EVM 钱包插件。请安装 MetaMask、Rabby、OKX 或 Bitget 钱包以开启气密舱。",
     disconnect: "封闭并断开",
     switchStudioNet: "加压切换至 STUDIONET (61999)",
-    gaslessHint: "免 GAS 交互 // StudioNet 0 GEN 即可签名",
+    gaslessHint: "StudioNet 协议费用 // 使用测试 GEN",
     audioOn: "深海声呐水听器已开",
     audioOff: "深海声呐静音",
 

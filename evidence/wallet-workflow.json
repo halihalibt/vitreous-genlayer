@@ -1,0 +1,58 @@
+{
+  "chain_id": 61999,
+  "contract_address": "0x3D9967cc45CE039D83A133dd3ffcA609c4D7f765",
+  "verification": "Browser automation with an injected EIP-6963 test wallet signing on StudioNet",
+  "transactions": [
+    {
+      "operation": "register_protocol",
+      "hash": "0x75690319973dc212d5f3ca03cf87c779a8899f122b0149e294d08c603127e92b",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "consensus": "MAJORITY_AGREE",
+      "explorer": "https://explorer-studio.genlayer.com/tx/0x75690319973dc212d5f3ca03cf87c779a8899f122b0149e294d08c603127e92b"
+    },
+    {
+      "operation": "audit_protocol",
+      "hash": "0x49122fb6376ee22368b8ba184fb6f0a4bda052be02dad22581093c9f8e1e2154",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "consensus": "MAJORITY_AGREE",
+      "explorer": "https://explorer-studio.genlayer.com/tx/0x49122fb6376ee22368b8ba184fb6f0a4bda052be02dad22581093c9f8e1e2154"
+    },
+    {
+      "operation": "execute_clawback",
+      "hash": "0x49baf50dd1e003c61774a8ad7be366c83b47a5bf8858abb867b42ada9b1484ac",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "consensus": "MAJORITY_AGREE",
+      "explorer": "https://explorer-studio.genlayer.com/tx/0x49baf50dd1e003c61774a8ad7be366c83b47a5bf8858abb867b42ada9b1484ac"
+    }
+  ],
+  "readback": {
+    "test": {
+      "audit_runs": 1,
+      "autopsy_summary": "Deprecation of both scoped products and repository archival show discontinued maintenance, contrary to the supported-software scope. This is not evidence of fraud. Evidence is insufficient to calculate inactivity duration.",
+      "clawback_bps": 10000,
+      "clawback_executed": true,
+      "dao_recipient": "0xe00b7D84e3140437575039be4B4bC8362F94669B",
+      "docs_url": "https://api.github.com/repos/ethereum/mist",
+      "escrow_amount": "0 GEN",
+      "grant_scope": "Maintain the Mist browser and Ethereum Wallet as supported software.",
+      "inactive_days": 0,
+      "last_auditor": "0xe00b7D84e3140437575039be4B4bC8362F94669B",
+      "motility_score": 3,
+      "name": "Mist Maintenance Review",
+      "protocol_id": "VTR-04",
+      "repo_url": "https://raw.githubusercontent.com/ethereum/mist/develop/README.md",
+      "soft_rug_signal": "Mist and Ethereum Wallet are explicitly deprecated, and the repository is archived; continued supported maintenance is not evidenced.",
+      "source_excerpt": ">__Mist and Ethereum Wallet have been deprecated.__ See the [announcement](https://medium.com/@avsa/sunsetting-mist-da21c8e943d2) and view the [migration guide](https://medium.com/@omgwtfmarc/mist-migration-patterns-6bcf066ac383).",
+      "source_status": "REACHABLE",
+      "status": "NECROTIC",
+      "submitter": "0xe00b7D84e3140437575039be4B4bC8362F94669B"
+    },
+    "review_specimens": {
+      "necrotic_clawback_executed": false,
+      "pending_status": "PENDING"
+    }
+  }
+}

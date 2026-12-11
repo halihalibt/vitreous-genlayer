@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "genlayer-js";
 import { studionet } from "genlayer-js/chains";
-import { TransactionStatus } from "genlayer-js/types";
 import {
   IS_VITREOUS_LIVE,
   SANDBOX_SPECIMENS,
@@ -151,7 +150,9 @@ function inspectReceiptExecution(receipt: unknown): {
     };
   }
 
-  return { succeeded: true };
+  return execResult === "SUCCESS" || rec.txExecutionResultName === "FINISHED_WITH_RETURN"
+    ? { succeeded: true }
+    : { succeeded: false, reason: "StudioNet returned no successful execution result." };
 }
 
 function formatReadableError(err: unknown): string {
@@ -242,11 +243,15 @@ export function useVitreousChain({
     return client;
   }, [account, provider]);
 
-  const refreshSpecimens = useCallback(async (): Promise<ProtocolSpecimen[]> => {
-    if (!IS_VITREOUS_LIVE) {
-      setRpcStatus("sandbox");
-      return specimens;
-    }
+  const writeWithFees = useCallback(async (
+    client: ReturnType<typeof createClient>,
+    call: Parameters<ReturnType<typeof createClient>["writeContract"]>[0],
+  ) => {
+    const { distribution, feeValue } = await client.estimateTransactionFees();
+    return client.writeContract({ ...call, fees: { distribution, feeValue } });
+  }, []);
+
+  const refreshLiveSpecimens = useCallback(async (): Promise<ProtocolSpecimen[]> => {
     setRpcStatus((prev) => (prev === "live" ? "live" : "syncing"));
     try {
       const client = createReadOnlyClient();
@@ -273,19 +278,21 @@ export function useVitreousChain({
       setRpcStatus("offline");
       return [];
     }
-  }, [createReadOnlyClient, specimens]);
+  }, [createReadOnlyClient]);
+
+  const refreshSpecimens = IS_VITREOUS_LIVE ? refreshLiveSpecimens : async () => specimens;
 
   useEffect(() => {
     if (!IS_VITREOUS_LIVE) return;
-    void refreshSpecimens();
+    void refreshLiveSpecimens();
     const poll = window.setInterval(() => {
-      void refreshSpecimens();
+      void refreshLiveSpecimens();
     }, 30000);
     return () => {
       window.clearInterval(poll);
       clearStageTimer();
     };
-  }, [refreshSpecimens, clearStageTimer]);
+  }, [refreshLiveSpecimens, clearStageTimer]);
 
   const registerProtocol = useCallback(
     async (payload: RegisterProtocolPayload): Promise<string | null> => {
@@ -363,7 +370,7 @@ export function useVitreousChain({
           targetProtocolId: null,
         });
 
-        const txHash = await client.writeContract({
+        const txHash = await writeWithFees(client, {
           address: VITREOUS_CONTRACT_ADDRESS,
           functionName: "register_protocol",
           args: [
@@ -387,8 +394,9 @@ export function useVitreousChain({
 
         const receipt = await client.waitForTransactionReceipt({
           hash: txHash,
-          status: TransactionStatus.ACCEPTED,
-          retries: 45,
+          waitUntil: "finalized",
+          fullTransaction: true,
+          retries: 100,
           interval: 2500,
         });
 
@@ -421,7 +429,7 @@ export function useVitreousChain({
         return null;
       }
     },
-    [specimens, account, emitPulse, ensureStudioNet, createWriteClient, refreshSpecimens]
+    [specimens, account, emitPulse, ensureStudioNet, createWriteClient, refreshSpecimens, writeWithFees]
   );
 
   const auditProtocol = useCallback(
@@ -582,7 +590,7 @@ export function useVitreousChain({
           targetProtocolId: protocolId,
         });
 
-        const txHash = await client.writeContract({
+        const txHash = await writeWithFees(client, {
           address: VITREOUS_CONTRACT_ADDRESS,
           functionName: "audit_protocol",
           args: [protocolId],
@@ -616,8 +624,9 @@ export function useVitreousChain({
 
         const receipt = await client.waitForTransactionReceipt({
           hash: txHash,
-          status: TransactionStatus.ACCEPTED,
-          retries: 75,
+          waitUntil: "finalized",
+          fullTransaction: true,
+          retries: 100,
           interval: 3000,
         });
 
@@ -671,6 +680,7 @@ export function useVitreousChain({
       ensureStudioNet,
       createWriteClient,
       refreshSpecimens,
+      writeWithFees,
     ]
   );
 
@@ -736,7 +746,7 @@ export function useVitreousChain({
           targetProtocolId: protocolId,
         });
 
-        const txHash = await client.writeContract({
+        const txHash = await writeWithFees(client, {
           address: VITREOUS_CONTRACT_ADDRESS,
           functionName: "execute_clawback",
           args: [protocolId],
@@ -753,8 +763,9 @@ export function useVitreousChain({
 
         const receipt = await client.waitForTransactionReceipt({
           hash: txHash,
-          status: TransactionStatus.ACCEPTED,
-          retries: 45,
+          waitUntil: "finalized",
+          fullTransaction: true,
+          retries: 100,
           interval: 2500,
         });
 
@@ -787,7 +798,7 @@ export function useVitreousChain({
         return false;
       }
     },
-    [specimens, account, emitPulse, ensureStudioNet, createWriteClient, refreshSpecimens]
+    [specimens, account, emitPulse, ensureStudioNet, createWriteClient, refreshSpecimens, writeWithFees]
   );
 
   const resetTxFeedback = useCallback(() => {

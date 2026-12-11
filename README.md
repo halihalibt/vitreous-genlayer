@@ -26,6 +26,8 @@ VITREOUS records evidence-backed maintenance reviews for open-source Ethereum in
 
 The deployment, three registrations and two audits all reached `FINALIZED / SUCCESS / MAJORITY_AGREE`. [Transaction hashes and state readback](evidence/studionet.json) · [Deployment history](evidence/README.md)
 
+A browser wallet regression test registered, audited and recorded the eligible clawback of VTR-04. All three writes finalized successfully. VTR-02 remained eligible with its clawback unrecorded, and VTR-03 stayed pending. [Wallet workflow receipts and readback](evidence/wallet-workflow.json)
+
 ## Local development
 
 ```sh
@@ -52,4 +54,4 @@ Declared amounts and recipients are user-supplied metadata. The contract records
 
 The audit covers the bounded text visible at the two supplied URLs when validators render them. It can miss maintenance activity absent from those sources. A maintenance verdict describes that evidence and scope. It cannot establish fraud or a project's overall financial condition. Failed renders, invalid model output and disputed eligibility can prevent the audit from updating the stored verdict.
 
-StudioNet currently requires explicit protocol fee parameters. The app reads live state, and the three wallet write actions require a client that supplies those parameters. The verification transactions use the GenLayer SDK with fee parameters and check finality and execution separately. Use the explorer or SDK receipt to confirm finality.
+StudioNet writes quote protocol fees before requesting a wallet signature. The app waits for a finalized receipt, checks the execution result, and refreshes the contract readback. The explorer links in the evidence provide an independent record of the transactions.
