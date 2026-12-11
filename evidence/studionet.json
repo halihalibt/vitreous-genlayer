@@ -1,0 +1,129 @@
+{
+  "chain_id": 61999,
+  "contract_address": "0x3D9967cc45CE039D83A133dd3ffcA609c4D7f765",
+  "source_sha256": "f049c119f37d757bffd07fd5e2bf8205f627374bf5b6a0a26fbe99136ead081b",
+  "transactions": [
+    {
+      "operation": "deploy",
+      "tx_hash": "0xc0f4666961fd60eee88a7e01f960fe602072ae8b489738ed4ffe02334ae5eea6",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "consensus": "MAJORITY_AGREE",
+      "explorer": "https://explorer-studio.genlayer.com/tx/0xc0f4666961fd60eee88a7e01f960fe602072ae8b489738ed4ffe02334ae5eea6"
+    },
+    {
+      "operation": "register-1",
+      "tx_hash": "0x9966d128a0fc1ea1275e9eb372cac11b448aa4c5c407d540aadb8963c65f8499",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "consensus": "MAJORITY_AGREE",
+      "explorer": "https://explorer-studio.genlayer.com/tx/0x9966d128a0fc1ea1275e9eb372cac11b448aa4c5c407d540aadb8963c65f8499"
+    },
+    {
+      "operation": "register-2",
+      "tx_hash": "0xdd59a2ad80f1f77d78d388ea07ecd697d1e79eb0a9a4944249247c087b7cffe0",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "consensus": "MAJORITY_AGREE",
+      "explorer": "https://explorer-studio.genlayer.com/tx/0xdd59a2ad80f1f77d78d388ea07ecd697d1e79eb0a9a4944249247c087b7cffe0"
+    },
+    {
+      "operation": "register-3",
+      "tx_hash": "0x686ee37a7d2e842f2d080beb7da0d271fbad71347f82023265e82dffcdbd0253",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "consensus": "MAJORITY_AGREE",
+      "explorer": "https://explorer-studio.genlayer.com/tx/0x686ee37a7d2e842f2d080beb7da0d271fbad71347f82023265e82dffcdbd0253"
+    },
+    {
+      "operation": "audit-VTR-01",
+      "tx_hash": "0x1c6be1c67dcaf0fb82147ff08c0621c17798d9df377fe53accd531bd38073ec4",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "consensus": "MAJORITY_AGREE",
+      "explorer": "https://explorer-studio.genlayer.com/tx/0x1c6be1c67dcaf0fb82147ff08c0621c17798d9df377fe53accd531bd38073ec4"
+    },
+    {
+      "operation": "audit-VTR-02",
+      "tx_hash": "0x941d57cdf9c334c8514244c4136ace00ff1bc0ababb76386e4cfb42bd81710f0",
+      "status": "FINALIZED",
+      "execution": "SUCCESS",
+      "consensus": "MAJORITY_AGREE",
+      "explorer": "https://explorer-studio.genlayer.com/tx/0x941d57cdf9c334c8514244c4136ace00ff1bc0ababb76386e4cfb42bd81710f0"
+    }
+  ],
+  "records": [
+    {
+      "audit_runs": 1,
+      "autopsy_summary": "Repository shows active CI testing, release assets, and up‑to‑date stable/unstable spec listings, matching the grant to maintain open PoS consensus specs.",
+      "clawback_bps": 0,
+      "clawback_executed": false,
+      "dao_recipient": "0xe00b7D84e3140437575039be4B4bC8362F94669B",
+      "docs_url": "https://raw.githubusercontent.com/ethereum/consensus-specs/master/specs/phase0/beacon-chain.md",
+      "escrow_amount": "0 GEN",
+      "grant_scope": "Maintain open Ethereum proof-of-stake consensus specifications, with public development and executable specifications.",
+      "inactive_days": 0,
+      "last_auditor": "0xe00b7D84e3140437575039be4B4bC8362F94669B",
+      "motility_score": 85,
+      "name": "Ethereum Consensus Specifications",
+      "protocol_id": "VTR-01",
+      "repo_url": "https://raw.githubusercontent.com/ethereum/consensus-specs/master/README.md",
+      "soft_rug_signal": "",
+      "source_excerpt": "[![tests](https://github.com/ethereum/consensus-specs/actions/workflows/tests.yml/badge.svg?branch=master&event=schedule)](https://github.com/ethereum/consensus-specs/actions/workflows/tests.yml)",
+      "source_status": "REACHABLE",
+      "status": "VITAL",
+      "submitter": "0xe00b7D84e3140437575039be4B4bC8362F94669B"
+    },
+    {
+      "audit_runs": 1,
+      "autopsy_summary": "The evidence explicitly confirms that the Mist browser and Ethereum Wallet are deprecated and the repository is archived, indicating an end of maintenance.",
+      "clawback_bps": 10000,
+      "clawback_executed": false,
+      "dao_recipient": "0xe00b7D84e3140437575039be4B4bC8362F94669B",
+      "docs_url": "https://api.github.com/repos/ethereum/mist",
+      "escrow_amount": "0 GEN",
+      "grant_scope": "Maintain the Mist browser and Ethereum Wallet as supported software.",
+      "inactive_days": 0,
+      "last_auditor": "0xe00b7D84e3140437575039be4B4bC8362F94669B",
+      "motility_score": 0,
+      "name": "Mist Browser and Ethereum Wallet",
+      "protocol_id": "VTR-02",
+      "repo_url": "https://raw.githubusercontent.com/ethereum/mist/develop/README.md",
+      "soft_rug_signal": "The Mist browser and Ethereum Wallet repository has been officially deprecated.",
+      "source_excerpt": ">__Mist and Ethereum Wallet have been deprecated.__ See the [announcement](https://medium.com/@avsa/sunsetting-mist-da21c8e943d2) and view the [migration guide](https://medium.com/@omgwtfmarc/mist-migration-patterns-6bcf066ac383).",
+      "source_status": "REACHABLE",
+      "status": "NECROTIC",
+      "submitter": "0xe00b7D84e3140437575039be4B4bC8362F94669B"
+    },
+    {
+      "audit_runs": 0,
+      "autopsy_summary": "Specimen sealed in abyssal vault. Trigger GenVM Pulse Audit to verify live repository & documentation vitality.",
+      "clawback_bps": 0,
+      "clawback_executed": false,
+      "dao_recipient": "0xe00b7D84e3140437575039be4B4bC8362F94669B",
+      "docs_url": "https://api.github.com/repos/ethereum/go-ethereum/releases/latest",
+      "escrow_amount": "0 GEN",
+      "grant_scope": "Maintain Ethereum execution client releases and public developer documentation.",
+      "inactive_days": 0,
+      "last_auditor": "",
+      "motility_score": 50,
+      "name": "Go Ethereum",
+      "protocol_id": "VTR-03",
+      "repo_url": "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md",
+      "soft_rug_signal": "",
+      "source_excerpt": "",
+      "source_status": "PENDING",
+      "status": "PENDING",
+      "submitter": "0xe00b7D84e3140437575039be4B4bC8362F94669B"
+    }
+  ],
+  "vault_stats": {
+    "clawbacks_executed": 0,
+    "dormant_count": 0,
+    "necrotic_count": 1,
+    "pending_count": 1,
+    "total_audits": 2,
+    "total_protocols": 3,
+    "vital_count": 1
+  }
+}

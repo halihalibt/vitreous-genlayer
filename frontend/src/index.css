@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --surface-ice: #eef4f6;
+  --formalin-aqua: #95bfc4;
+  --dissection-slate: #1c3a47;
+  --calcified-blue: #152531;
+  --abyss-void: #07121b;
+  --vital-cyan: #24d8c4;
+  --dormant-amber: #d4a459;
+  --necrotic-crimson: #d9414e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  background-color: #07121b;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: transparent;
+}
+
+/* Hide default browser scrollbar so the diegetic 0m-4000m Depth Umbilical acts as the sole depth indicator */
+html::-webkit-scrollbar {
+  width: 0px;
+  height: 0px;
+}
+html {
+  scrollbar-width: none;
+}
+
+@layer components {
+  /* ==================== ACT 01 (0m): STERILE GLACIAL GLASS SLIDES ==================== */
+  .vitreous-slide-light {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(232, 244, 247, 0.52) 100%
+    );
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(15, 42, 54, 0.14);
+    box-shadow:
+      0 18px 42px rgba(15, 46, 58, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 0 rgba(15, 42, 54, 0.06);
+  }
+
+  /* Biometric Airlock Seal embedded cleanly in the sterile surface laboratory */
+  .vitreous-airlock-seal {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(216, 238, 242, 0.62) 100%
+    );
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(14, 48, 60, 0.22);
+    box-shadow:
+      0 14px 32px rgba(13, 44, 56, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  }
+
+  /* ==================== ACT 02 (900m): CYLINDRICAL SPECIMEN GLASS JARS ==================== */
+  .specimen-jar-frame {
+    background: linear-gradient(
+      165deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(218, 238, 242, 0.24) 55%,
+      rgba(166, 206, 214, 0.18) 100%
+    );
+    backdrop-filter: blur(16px) saturate(135%);
+    -webkit-backdrop-filter: blur(16px) saturate(135%);
+    border: 1px solid rgba(255, 255, 255, 0.52);
+    box-shadow:
+      0 26px 56px rgba(10, 38, 48, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      inset 0 -12px 24px rgba(16, 54, 68, 0.08);
+  }
+
+  .specimen-cylinder {
+    position: relative;
+    border-radius: 26px 26px 30px 30px;
+    border: 1.5px solid rgba(255, 255, 255, 0.58);
+    box-shadow:
+      inset 14px 0 22px -8px rgba(255, 255, 255, 0.58),
+      inset -12px 0 20px -8px rgba(14, 48, 62, 0.26),
+      inset 0 -18px 24px -10px rgba(255, 255, 255, 0.42),
+      0 24px 34px -12px rgba(10, 34, 44, 0.34);
+    overflow: hidden;
+  }
+
+  .specimen-lid {
+    border-radius: 10px 10px 6px 6px;
+    background: linear-gradient(
+      90deg,
+      rgba(224, 236, 242, 0.85) 0%,
+      rgba(255, 255, 255, 0.96) 24%,
+      rgba(182, 202, 212, 0.82) 58%,
+      rgba(240, 248, 252, 0.92) 84%,
+      rgba(164, 186, 198, 0.85) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      0 6px 14px rgba(12, 34, 44, 0.2),
+      inset 0 2px 3px rgba(255, 255, 255, 0.9);
+  }
+
+  /* ==================== ACT 03 (2000m): CLINICAL NEURAL DISSECTION BENCH ==================== */
+  .vitreous-dissection-bench {
+    background: linear-gradient(
+      160deg,
+      rgba(20, 46, 58, 0.68) 0%,
+      rgba(13, 30, 40, 0.82) 100%
+    );
+    backdrop-filter: blur(22px) saturate(135%);
+    -webkit-backdrop-filter: blur(22px) saturate(135%);
+    border: 1px solid rgba(176, 224, 234, 0.26);
+    box-shadow:
+      0 34px 72px rgba(3, 14, 20, 0.56),
+      inset 0 1px 0 rgba(214, 246, 252, 0.22);
+  }
+
+  /* Recessed surgical membrane switch */
+  .vitreous-membrane-switch {
+    background: linear-gradient(
+      180deg,
+      rgba(232, 246, 250, 0.94) 0%,
+      rgba(198, 224, 232, 0.90) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 10px 28px rgba(4, 18, 26, 0.45),
+      inset 0 1px 0 #ffffff,
+      0 0 24px rgba(56, 224, 208, 0.22);
+  }
+
+  /* ==================== ACT 04 (3100m): CALCIFIED NECROTIC QUARANTINE ==================== */
+  .vitreous-quarantine-slab {
+    background: linear-gradient(
+      155deg,
+      rgba(18, 30, 40, 0.76) 0%,
+      rgba(10, 18, 26, 0.88) 100%
+    );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(182, 208, 224, 0.22);
+    box-shadow:
+      0 28px 64px rgba(2, 8, 14, 0.68),
+      inset 0 0 36px rgba(190, 222, 238, 0.05);
+  }
+
+  /* Forensic stamped necrotic seal */
+  .necrotic-stamp {
+    border: 2.5px solid rgba(226, 72, 84, 0.88);
+    color: #f3717b;
+    background: rgba(168, 24, 38, 0.18);
+    box-shadow:
+      0 0 24px rgba(226, 72, 84, 0.22),
+      inset 0 0 16px rgba(226, 72, 84, 0.16);
+    transform: rotate(-7deg);
+  }
+
+  /* ==================== ACT 05 (4000m): PRESSURIZED ABYSSAL VAULT HATCH ==================== */
+  .vitreous-vault-hatch {
+    background: linear-gradient(
+      155deg,
+      rgba(22, 42, 58, 0.62) 0%,
+      rgba(8, 18, 28, 0.88) 100%
+    );
+    backdrop-filter: blur(22px) saturate(130%);
+    -webkit-backdrop-filter: blur(22px) saturate(130%);
+    border: 1px solid rgba(154, 212, 228, 0.26);
+    box-shadow:
+      0 32px 76px rgba(0, 6, 12, 0.82),
+      inset 0 1px 0 rgba(192, 238, 248, 0.28),
+      inset 0 0 42px rgba(42, 184, 202, 0.08);
+  }
+}
+
+@keyframes pulseLineSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-pulse-sweep {
+  animation: pulseLineSweep 2.4s linear infinite;
+}
+
+.vitreous-scroll::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+.vitreous-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.vitreous-scroll::-webkit-scrollbar-thumb {
+  background: rgba(154, 206, 218, 0.28);
+}
