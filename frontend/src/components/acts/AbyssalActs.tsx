@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -81,43 +81,22 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
 
   // Act 05 Decompression Hatch Form State
   const [name, setName] = useState("");
-  const [repoUrl, setRepoUrl] = useState(
-    "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md"
-  );
-  const [docsUrl, setDocsUrl] = useState("https://docs.genlayer.com/");
-  const [escrowAmount, setEscrowAmount] = useState("1,250,000 GEN");
-  const [daoRecipient, setDaoRecipient] = useState(
-    "0x4f89E20C147D88b2109A53E41F27B93e60c477a1"
-  );
+  const [repoUrl, setRepoUrl] = useState("");
+  const [docsUrl, setDocsUrl] = useState("");
+  const [escrowAmount, setEscrowAmount] = useState("");
+  const [daoRecipient, setDaoRecipient] = useState("");
   const [grantScope, setGrantScope] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Aggregate real GEN totals from on-chain / sandbox specimens
-  const totalEscrowLocked = useMemo(
-    () => specimens.reduce((acc, s) => acc + parseNumericGen(s.escrow_amount), 0),
-    [specimens]
+  const declaredTotal = specimens.reduce((total, item) => total + parseNumericGen(item.escrow_amount), 0);
+  const eligibleTotal = specimens.reduce(
+    (total, item) => total + (item.clawback_executed ? 0 : parseNumericGen(item.escrow_amount) * item.clawback_bps / 10000),
+    0,
   );
 
-  const totalReclaimableOrClawed = useMemo(
-    () =>
-      specimens.reduce((acc, s) => {
-        if (s.clawback_executed || s.status === "NECROTIC") {
-          return acc + parseNumericGen(s.escrow_amount);
-        }
-        return acc;
-      }, 0),
-    [specimens]
-  );
-
-  // Focus necrotic specimen for Act 04 (uses selected if necrotic, otherwise primary necrotic specimen)
-  const necroticTarget = useMemo(() => {
-    if (selectedSpecimen?.status === "NECROTIC") return selectedSpecimen;
-    return (
-      specimens.find((s) => s.status === "NECROTIC") ??
-      specimens.find((s) => s.status === "DORMANT") ??
-      selectedSpecimen
-    );
-  }, [specimens, selectedSpecimen]);
+  const necroticTarget = selectedSpecimen && selectedSpecimen.clawback_bps > 0
+    ? selectedSpecimen
+    : specimens.find((item) => item.status === "NECROTIC" && item.clawback_bps > 0);
 
   const activeAuditBusy = Boolean(
     selectedSpecimen && auditingId === selectedSpecimen.protocol_id
@@ -141,7 +120,7 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
     if (txFeedback.phase === "SUBMITTED") return t.txSubmitted;
     if (txFeedback.phase === "PROBING_WEB") return t.txProbing;
     if (txFeedback.phase === "SYNAPSE_CONSENSUS") return t.txConsensus;
-    if (txFeedback.phase === "FINALIZED") return t.txFinalized;
+    if (txFeedback.phase === "FINALIZED") return txFeedback.error || (isSandboxMode ? t.chainSandbox : t.txFinalized);
     return txFeedback.error || t.txFailed;
   };
 
@@ -149,7 +128,7 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
     e.preventDefault();
     setFormError(null);
     if (!name.trim() || !escrowAmount.trim() || !daoRecipient.trim() || !grantScope.trim()) {
-      setFormError("Complete codename, escrow amount, DAO recipient, and grant scope.");
+      setFormError("Complete codename, declared amount, proposed recipient, and grant scope.");
       return;
     }
     if (!repoUrl.trim().startsWith("https://") || !docsUrl.trim().startsWith("https://")) {
@@ -211,10 +190,19 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                 ? t.chainLive
                 : rpcStatus === "sandbox"
                   ? t.chainSandbox
-                  : t.chainSyncing}
+                  : rpcStatus === "offline" ? t.chainOffline : t.chainSyncing}
             </span>
           </div>
         </div>
+
+        {txFeedback.txHash && (
+          <div role="status" className="mt-4 break-all font-mono text-xs">
+            {getTxMessage()}{" "}
+            <a className="underline" href={`https://explorer-studio.genlayer.com/tx/${txFeedback.txHash}`} target="_blank" rel="noreferrer">
+              {txFeedback.txHash}
+            </a>
+          </div>
+        )}
 
         {/* Left Clinical Glass Slide Stack + Diegetic Biometric Airlock Seal */}
         <div className="my-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
@@ -229,7 +217,7 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                   {t.metricEscrowLocked}
                 </div>
                 <div className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[#0a1d26]">
-                  {formatGenTotal(totalEscrowLocked)}
+                  {rpcStatus === "offline" || rpcStatus === "syncing" ? "—" : formatGenTotal(declaredTotal)}
                 </div>
               </div>
             </div>
@@ -245,11 +233,11 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                     {t.metricMonitored}
                   </div>
                   <div className="mt-0.5 font-display text-2xl font-bold text-[#0a1d26]">
-                    {stats.total_protocols}
+                    {rpcStatus === "offline" || rpcStatus === "syncing" ? "—" : stats.total_protocols}
                   </div>
                 </div>
                 <div className="font-mono text-[10px] text-[#1b4e5e]/75">
-                  {stats.vital_count} VITAL · {stats.necrotic_count} NECROTIC
+                  {rpcStatus === "live" || isSandboxMode ? `${stats.vital_count} VITAL · ${stats.necrotic_count} NECROTIC` : "—"}
                 </div>
               </div>
             </div>
@@ -264,7 +252,7 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                   {t.metricClawedBack}
                 </div>
                 <div className="mt-0.5 font-display text-2xl font-bold tracking-tight text-[#0a1d26]">
-                  {formatGenTotal(totalReclaimableOrClawed)}
+                  {rpcStatus === "offline" || rpcStatus === "syncing" ? "—" : formatGenTotal(eligibleTotal)}
                 </div>
               </div>
             </div>
@@ -561,6 +549,13 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                   </div>
                 </div>
 
+                {selectedSpecimen.activity_source && (
+                  <div className="mt-2 break-all font-mono text-xs">
+                    <a className="underline" href={selectedSpecimen.activity_source} target="_blank" rel="noreferrer">
+                      GitHub API
+                    </a>{" · "}{selectedSpecimen.last_activity_at || "UNKNOWN"}
+                  </div>
+                )}
                 {selectedSpecimen.soft_rug_signal && (
                   <div className="mt-4 flex items-start gap-2 border border-rose-400/40 bg-rose-950/45 px-3 py-2 text-[10.5px] text-rose-200">
                     <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
@@ -610,7 +605,7 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                     <span className="tracking-[0.14em] text-[#a8d4de]/80">
                       {t.consensusVoteLabel}:{" "}
                       <strong className="text-white">
-                        {selectedSpecimen.motility_score}/100
+                        {selectedSpecimen.inactive_days === null ? "—" : `${selectedSpecimen.motility_score}/100`}
                       </strong>
                     </span>
                     <span
@@ -632,15 +627,15 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                 {/* Grant Escrow & Dormancy Quick Readout */}
                 <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/10 pt-3.5 font-mono text-[10.5px]">
                   <div>
-                    <div className="text-[#8cbac6]/65">ESCROW LOCKED</div>
+                    <div className="text-[#8cbac6]/65">DECLARED AMOUNT</div>
                     <div className="mt-0.5 font-semibold text-white">
                       {selectedSpecimen.escrow_amount}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[#8cbac6]/65">INACTIVE WINDOW</div>
+                    <div className="text-[#8cbac6]/65">DAYS SINCE LAST GITHUB PUSH</div>
                     <div className="mt-0.5 font-semibold text-white">
-                      {selectedSpecimen.inactive_days} DAYS
+                      {selectedSpecimen.inactive_days ?? "—"}
                     </div>
                   </div>
                 </div>
@@ -771,7 +766,7 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
 
               <div className="flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[10px] text-[#9eb8c6]/70">
                 <span>RECIPIENT: {formatShortAddress(necroticTarget.dao_recipient)}</span>
-                <span>ESCROW: {necroticTarget.escrow_amount}</span>
+                <span>DECLARED: {necroticTarget.escrow_amount}</span>
               </div>
             </div>
 
@@ -782,7 +777,7 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                   <Clock className="h-4 w-4 text-rose-400" />
                   <span>
                     <strong className="text-white">
-                      {necroticTarget.inactive_days}
+                      {necroticTarget.inactive_days ?? "—"}
                     </strong>{" "}
                     {t.noCodeDays}
                   </span>
@@ -804,7 +799,7 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                   <span>
                     {necroticTarget.clawback_executed
                       ? t.escrowStatusExecuted
-                      : t.escrowStatusReady}
+                      : `${t.escrowStatusReady} · ${necroticTarget.clawback_bps / 100}%`}
                   </span>
                 </div>
               </div>
@@ -879,10 +874,10 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
               {t.returnedToDaoLabel}
             </div>
             <div className="mt-3 font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              {formatGenTotal(totalReclaimableOrClawed)}
+              {rpcStatus === "offline" || rpcStatus === "syncing" ? "—" : formatGenTotal(eligibleTotal)}
             </div>
             <div className="mt-3 font-mono text-[11px] tracking-[0.16em] text-[#a4ccd8]/80">
-              CLAWBACKS FINALIZED: {stats.clawbacks_executed} · AUDITS: {stats.total_audits}
+              DECISIONS RECORDED: {stats.clawbacks_executed} · AUDITS: {stats.total_audits}
             </div>
 
             <div className="mt-6 flex h-12 w-12 items-center justify-center rounded-full border border-teal-300/40 bg-teal-400/15 text-teal-200 shadow-[0_0_24px_rgba(45,212,191,0.28)]">
@@ -983,7 +978,7 @@ export const AbyssalActs: React.FC<AbyssalActsProps> = ({
                     rows={2}
                     value={grantScope}
                     onChange={(e) => setGrantScope(e.target.value)}
-                    placeholder="Define required GitHub activity & public documentation milestones (tip: include 'abandoned' in sandbox to test necrotic audit)..."
+                    placeholder="Describe the grant and maintenance scope."
                     className="w-full resize-none rounded-lg border border-white/15 bg-[#041018]/75 px-3 py-2 font-mono text-xs text-white outline-none placeholder:text-slate-600 focus:border-teal-300/70"
                   />
                 </div>

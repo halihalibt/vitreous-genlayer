@@ -1,4 +1,4 @@
-export type VitalityStatus = "PENDING" | "VITAL" | "DORMANT" | "NECROTIC";
+export type VitalityStatus = "PENDING" | "UNKNOWN" | "VITAL" | "DORMANT" | "NECROTIC";
 
 export interface ProtocolSpecimen {
   protocol_id: string;
@@ -10,7 +10,9 @@ export interface ProtocolSpecimen {
   grant_scope: string;
   status: VitalityStatus;
   motility_score: number; // 0..100
-  inactive_days: number;
+  inactive_days: number | null;
+  last_activity_at?: string;
+  activity_source?: string;
   clawback_bps: number; // 0, 5000, or 10000
   clawback_executed: boolean;
   soft_rug_signal: string;
@@ -57,7 +59,7 @@ export const VITREOUS_NETWORK = {
 
 /** The zero address selects the local sandbox. A StudioNet address enables live reads and writes. */
 export const VITREOUS_CONTRACT_ADDRESS =
-  "0x3D9967cc45CE039D83A133dd3ffcA609c4D7f765" as `0x${string}`;
+  "0xBD5182c44E5DEF80deAF324dA006E4F740CfFfE9" as `0x${string}`;
 
 export const IS_VITREOUS_LIVE =
   VITREOUS_CONTRACT_ADDRESS.toLowerCase() !==
@@ -80,110 +82,32 @@ export const DEPTH_ACTS: DepthActMeta[] = [
 ];
 
 // Used ONLY when VITREOUS_CONTRACT_ADDRESS is 0x0000... (pre-deployment showcase)
-export const SANDBOX_SPECIMENS: ProtocolSpecimen[] = [
-  {
-    protocol_id: "VTR-01",
-    name: "AURA_LEND",
-    repo_url:
-      "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md",
-    docs_url: "https://docs.genlayer.com/",
-    escrow_amount: "4,850,000 GEN",
-    dao_recipient: "0x71cE91A428B093C3F59a23E8A44a10f92b319A02",
-    grant_scope:
-      "Autonomous liquidity risk engine & open-source liquidation monitor with weekly release cadence.",
-    status: "VITAL",
-    motility_score: 96,
-    inactive_days: 2,
-    clawback_bps: 0,
-    clawback_executed: false,
-    soft_rug_signal: "",
-    autopsy_summary:
-      "Continuous repository commits, active release notes, and verified documentation endpoints. Specimen exhibits full metabolic vitality.",
-    source_excerpt:
-      "GET github.com/aura-lend/core -> Latest tagged release verified; CI pipeline green; API docs reachable with updated audit references.",
-    source_status: "REACHABLE",
-    submitter: "0x0667E16B3F356340fB40B8984f17496b5e552721",
-    last_auditor: "0x0667E16B3F356340fB40B8984f17496b5e552721",
-    audit_runs: 2,
-  },
-  {
-    protocol_id: "VTR-02",
-    name: "NEBULA_DEX",
-    repo_url:
-      "https://raw.githubusercontent.com/genlayerlabs/genlayer-project-boilerplate/main/README.md",
-    docs_url: "https://docs.genlayer.com/",
-    escrow_amount: "3,100,000 GEN",
-    dao_recipient: "0x9b21C88f014E33a756D9e7C42b10817F90e311F8",
-    grant_scope:
-      "Cross-rollup orderbook matcher & SDK maintenance funded under Season 2 Ecosystem Grant.",
-    status: "DORMANT",
-    motility_score: 41,
-    inactive_days: 68,
-    clawback_bps: 5000,
-    clawback_executed: false,
-    soft_rug_signal:
-      "68 days since last core contract commit; open security issues unaddressed; docs changelog stalled.",
-    autopsy_summary:
-      "Metabolic slowdown detected across repository and documentation sources. Specimen placed under 50% dormancy hold pending developer sign-of-life.",
-    source_excerpt:
-      "GET github.com/nebula-dex/matcher -> Last commit 68 days ago; 14 unresolved pull requests; status page shows degraded indexer heartbeat.",
-    source_status: "REACHABLE",
-    submitter: "0x0667E16B3F356340fB40B8984f17496b5e552721",
-    last_auditor: "0x0667E16B3F356340fB40B8984f17496b5e552721",
-    audit_runs: 1,
-  },
-  {
-    protocol_id: "VTR-03",
-    name: "ZERO_ROUTER",
-    repo_url:
-      "https://raw.githubusercontent.com/genlayerlabs/genlayer-project-boilerplate/main/package.json",
-    docs_url: "https://docs.genlayer.com/",
-    escrow_amount: "2,400,000 GEN",
-    dao_recipient: "0x4f89E20C147D88b2109A53E41F27B93e60c477a1",
-    grant_scope:
-      "Zero-latency cross-chain solver network & continuous mainnet telemetry uptime.",
-    status: "NECROTIC",
-    motility_score: 0,
-    inactive_days: 184,
-    clawback_bps: 10000,
-    clawback_executed: false,
-    soft_rug_signal:
-      "SOFT-RUG CONFIRMED: Repository abandoned > 180 days; core endpoints deprecated; zero maintainer responses.",
-    autopsy_summary:
-      "Optimistic Democracy consensus confirmed total protocol necrosis. 100% of remaining 2,400,000 GEN grant escrow is unlocked for immediate DAO clawback.",
-    source_excerpt:
-      "GET github.com/zero-router/core -> Notice: repository archived & unmaintained; solver API returning 410 Gone; roadmap deliverables missing.",
-    source_status: "REACHABLE",
-    submitter: "0x0667E16B3F356340fB40B8984f17496b5e552721",
-    last_auditor: "0x0667E16B3F356340fB40B8984f17496b5e552721",
-    audit_runs: 1,
-  },
-  {
-    protocol_id: "VTR-04",
-    name: "ECHO_BRIDGE",
-    repo_url:
-      "https://raw.githubusercontent.com/ethereum/go-ethereum/master/README.md",
-    docs_url: "https://docs.genlayer.com/",
-    escrow_amount: "1,900,000 GEN",
-    dao_recipient: "0x55a1F7C2089143dB92E70b112D44C8a210f491C3",
-    grant_scope:
-      "Optimistic relay verifier & open-source proof explorer for institutional DAO treasuries.",
-    status: "PENDING",
-    motility_score: 50,
-    inactive_days: 0,
-    clawback_bps: 0,
-    clawback_executed: false,
-    soft_rug_signal: "",
-    autopsy_summary:
-      "Fresh specimen sealed in observation jar. Descent to 2000m Dissection Bench to trigger live GenVM vitality audit.",
-    source_excerpt:
-      "Awaiting gl.nondet.web.render capture across repository and live documentation URLs...",
-    source_status: "PENDING",
-    submitter: "0x0667E16B3F356340fB40B8984f17496b5e552721",
-    last_auditor: "",
-    audit_runs: 0,
-  },
-];
+export const SANDBOX_SPECIMENS: ProtocolSpecimen[] = ([
+  ["VITAL", 100, 7, 0],
+  ["DORMANT", 50, 190, 5000],
+  ["NECROTIC", 0, 400, 10000],
+  ["PENDING", 0, null, 0],
+] as const).map(([status, score, days, eligibility], index) => ({
+  protocol_id: `DEMO-0${index + 1}`,
+  name: `Demo ${status}`,
+  repo_url: "",
+  docs_url: "",
+  escrow_amount: "0 GEN",
+  dao_recipient: "",
+  grant_scope: "Simulated maintenance review",
+  status,
+  motility_score: score,
+  inactive_days: days,
+  clawback_bps: eligibility,
+  clawback_executed: false,
+  soft_rug_signal: "",
+  autopsy_summary: "Local simulation. No repository was queried or funds moved.",
+  source_excerpt: "",
+  source_status: "SIMULATED",
+  submitter: "",
+  last_auditor: "",
+  audit_runs: 0,
+}));
 
 export function formatShortAddress(addr: string): string {
   if (!addr || addr.length < 10) return addr || "—";
@@ -191,11 +115,12 @@ export function formatShortAddress(addr: string): string {
 }
 
 export function parseNumericGen(amountStr: string): number {
-  const cleaned = amountStr.replace(/[^0-9.]/g, "");
-  const n = parseFloat(cleaned);
+  const amount = amountStr.trim();
+  if (!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]+)?(?:\s+GEN)?$/i.test(amount)) return 0;
+  const n = Number(amount.replace(/,|\s+GEN$/gi, ""));
   return Number.isFinite(n) ? n : 0;
 }
 
 export function formatGenTotal(n: number): string {
-  return `${Math.round(n).toLocaleString("en-US")} GEN`;
+  return `${n.toLocaleString("en-US", { maximumFractionDigits: 8 })} GEN`;
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createClient } from "genlayer-js";
 import { studionet } from "genlayer-js/chains";
+import { TransactionHashVariant } from "genlayer-js/types";
 import {
   IS_VITREOUS_LIVE,
   SANDBOX_SPECIMENS,
@@ -60,7 +61,7 @@ function unwrapGenLayerValue(value: unknown): unknown {
 
 function toSafeStatus(raw: unknown): VitalityStatus {
   const s = String(raw ?? "PENDING").toUpperCase();
-  if (s === "VITAL" || s === "DORMANT" || s === "NECROTIC") return s;
+  if (s === "VITAL" || s === "DORMANT" || s === "NECROTIC" || s === "UNKNOWN") return s;
   return "PENDING";
 }
 
@@ -76,11 +77,13 @@ function normalizeSpecimen(raw: unknown): ProtocolSpecimen {
     grant_scope: String(rec.grant_scope ?? ""),
     status: toSafeStatus(rec.status),
     motility_score: Number(rec.motility_score ?? 0),
-    inactive_days: Number(rec.inactive_days ?? 0),
+    inactive_days: rec.inactive_days == null ? null : Number(rec.inactive_days),
+    last_activity_at: String(rec.last_activity_at ?? ""),
+    activity_source: String(rec.activity_source ?? ""),
     clawback_bps: Number(rec.clawback_bps ?? 0),
     clawback_executed: Boolean(rec.clawback_executed),
     soft_rug_signal: String(rec.soft_rug_signal ?? ""),
-    autopsy_summary: String(rec.autopsy_summary ?? ""),
+    autopsy_summary: rec.status === "PENDING" ? "Awaiting the first GitHub activity review." : String(rec.autopsy_summary ?? ""),
     source_excerpt: String(rec.source_excerpt ?? ""),
     source_status: String(rec.source_status ?? "PENDING"),
     submitter: String(rec.submitter ?? ""),
@@ -120,13 +123,21 @@ function normalizeStats(raw: unknown, list: ProtocolSpecimen[]): VaultStats {
 function inspectReceiptExecution(receipt: unknown): {
   succeeded: boolean;
   reason?: string;
+  returned?: unknown;
 } {
   const rec = (unwrapGenLayerValue(receipt) ?? {}) as Record<string, unknown>;
   const consensus = rec.consensus_data as Record<string, unknown> | undefined;
-  const leaderArr = Array.isArray(consensus?.leader_receipt)
-    ? (consensus?.leader_receipt as Record<string, unknown>[])
-    : [];
-  const leader = leaderArr[0];
+  const rawLeader = consensus?.leader_receipt;
+  const leader = (Array.isArray(rawLeader) ? rawLeader[0] : rawLeader) as Record<string, unknown> | undefined;
+  const payload = (leader?.result as { payload?: { readable?: string } } | undefined)?.payload;
+  let returned: unknown;
+  if (payload?.readable) {
+    try {
+      returned = JSON.parse(payload.readable);
+    } catch {
+      returned = payload.readable;
+    }
+  }
 
   const execResult = String(
     leader?.execution_result ?? rec.execution_result ?? ""
@@ -135,7 +146,7 @@ function inspectReceiptExecution(receipt: unknown): {
 
   if (execResult === "ERROR" || execResult === "FAILED" || execResult === "REVERTED") {
     const detail =
-      String(leader?.error ?? leader?.stderr ?? rec.error ?? "").trim() ||
+      String(leader?.error ?? leader?.stderr ?? returned ?? rec.error ?? "").trim() ||
       "Contract execution reverted during GenVM consensus.";
     return { succeeded: false, reason: detail };
   }
@@ -151,7 +162,7 @@ function inspectReceiptExecution(receipt: unknown): {
   }
 
   return execResult === "SUCCESS" || rec.txExecutionResultName === "FINISHED_WITH_RETURN"
-    ? { succeeded: true }
+    ? { succeeded: true, returned }
     : { succeeded: false, reason: "StudioNet returned no successful execution result." };
 }
 
@@ -259,11 +270,13 @@ export function useVitreousChain({
         client.readContract({
           address: VITREOUS_CONTRACT_ADDRESS,
           functionName: "list_protocols",
+          transactionHashVariant: TransactionHashVariant.LATEST_FINAL,
           args: [],
         }),
         client.readContract({
           address: VITREOUS_CONTRACT_ADDRESS,
           functionName: "get_vault_stats",
+          transactionHashVariant: TransactionHashVariant.LATEST_FINAL,
           args: [],
         }),
       ]);
@@ -313,7 +326,7 @@ export function useVitreousChain({
           grant_scope: payload.grantScope.trim(),
           status: "PENDING",
           motility_score: 50,
-          inactive_days: 0,
+          inactive_days: null,
           clawback_bps: 0,
           clawback_executed: false,
           soft_rug_signal: "",
@@ -321,7 +334,7 @@ export function useVitreousChain({
             "Specimen sealed in abyssal observation jar. Descend to 2000m Dissection Bench to trigger live GenVM Pulse Audit.",
           source_excerpt: `Queued gl.nondet.web.render capture -> ${payload.repoUrl.trim()}`,
           source_status: "PENDING",
-          submitter: account ?? "0x0667E16B3F356340fB40B8984f17496b5e552721",
+          submitter: account ?? "",
           last_auditor: "",
           audit_runs: 0,
         };
@@ -406,13 +419,15 @@ export function useVitreousChain({
         }
 
         const updated = await refreshSpecimens();
-        const newestId = updated[updated.length - 1]?.protocol_id ?? null;
+        const newestId = typeof check.returned === "string"
+          ? updated.find((item) => item.protocol_id === check.returned)?.protocol_id ?? null
+          : null;
 
         setTxFeedback({
           phase: "FINALIZED",
           action: "register",
           txHash: String(txHash),
-          error: null,
+          error: newestId ? null : "Transaction finalized successfully. Registration readback was not verified.",
           targetProtocolId: newestId,
         });
         emitPulse("sonar");
@@ -472,69 +487,14 @@ export function useVitreousChain({
           }, 560);
         });
 
-        const blob = `${existing.name} ${existing.grant_scope} ${existing.repo_url} ${existing.soft_rug_signal}`.toLowerCase();
-        const isNecrotic =
-          existing.status === "NECROTIC" ||
-          blob.includes("deprecated") ||
-          blob.includes("abandon") ||
-          blob.includes("dead") ||
-          blob.includes("rug") ||
-          blob.includes("zero");
-        const isDormant =
-          !isNecrotic &&
-          (existing.status === "DORMANT" ||
-            blob.includes("stalled") ||
-            blob.includes("dormant") ||
-            blob.includes("nebula"));
-
-        const updated: ProtocolSpecimen = isNecrotic
-          ? {
-              ...existing,
-              status: "NECROTIC",
-              motility_score: 4,
-              inactive_days: Math.max(existing.inactive_days, 184),
-              clawback_bps: 10000,
-              soft_rug_signal:
-                existing.soft_rug_signal ||
-                "SOFT-RUG CONFIRMED: Repository stagnant > 180 days; public endpoints abandoned.",
-              autopsy_summary:
-                "Optimistic Democracy consensus confirmed protocol necrosis. 100% escrow clawback unlocked in the 3100m Quarantine Zone.",
-              source_excerpt: `GET ${existing.repo_url} -> Status: ARCHIVED / UNMAINTAINED. Zero recent commits verified across validator cluster.`,
-              source_status: "REACHABLE",
-              last_auditor: account ?? "0x0667E16B3F356340fB40B8984f17496b5e552721",
-              audit_runs: existing.audit_runs + 1,
-            }
-          : isDormant
-            ? {
-                ...existing,
-                status: "DORMANT",
-                motility_score: 41,
-                inactive_days: Math.max(existing.inactive_days, 68),
-                clawback_bps: 5000,
-                soft_rug_signal:
-                  existing.soft_rug_signal ||
-                  "Metabolic decline: 68 days since last core commit; docs changelog lagging.",
-                autopsy_summary:
-                  "Protocol classified DORMANT. 50% escrow protective hold active until verifiable engineering activity resumes.",
-                source_excerpt: `GET ${existing.repo_url} -> Status: SLOW / STALLED. Sparse maintainer activity detected.`,
-                source_status: "REACHABLE",
-                last_auditor: account ?? "0x0667E16B3F356340fB40B8984f17496b5e552721",
-                audit_runs: existing.audit_runs + 1,
-              }
-            : {
-                ...existing,
-                status: "VITAL",
-                motility_score: 94,
-                inactive_days: 2,
-                clawback_bps: 0,
-                soft_rug_signal: "",
-                autopsy_summary:
-                  "Live repository commits and public documentation verified by GenVM validators. Specimen exhibits strong metabolic vitality.",
-                source_excerpt: `GET ${existing.repo_url} -> Status: ACTIVE. Recent commit signatures and public docs verified reachable.`,
-                source_status: "REACHABLE",
-                last_auditor: account ?? "0x0667E16B3F356340fB40B8984f17496b5e552721",
-                audit_runs: existing.audit_runs + 1,
-              };
+        const updated: ProtocolSpecimen = {
+          ...existing,
+          status: existing.status === "PENDING" ? "UNKNOWN" : existing.status,
+          source_status: "SIMULATED",
+          autopsy_summary: "Local simulation. No repository was queried or funds moved.",
+          last_auditor: "",
+          audit_runs: existing.audit_runs + 1,
+        };
 
         const nextList = specimens.map((p) =>
           p.protocol_id === protocolId ? updated : p
@@ -639,13 +599,14 @@ export function useVitreousChain({
 
         const updatedList = await refreshSpecimens();
         const updatedRecord =
-          updatedList.find((p) => p.protocol_id === protocolId) ?? null;
+          updatedList.find((p) => p.protocol_id === protocolId && p.audit_runs >
+            (specimens.find((before) => before.protocol_id === protocolId)?.audit_runs ?? 0)) ?? null;
 
         setTxFeedback({
           phase: "FINALIZED",
           action: "audit",
           txHash: String(txHash),
-          error: null,
+          error: updatedRecord ? null : "Transaction finalized successfully. Audit readback was not verified.",
           targetProtocolId: protocolId,
         });
 
@@ -696,7 +657,7 @@ export function useVitreousChain({
                 ...p,
                 clawback_executed: true,
                 last_auditor:
-                  account ?? "0x0667E16B3F356340fB40B8984f17496b5e552721",
+                  account ?? "",
               }
             : p
         );
@@ -774,18 +735,21 @@ export function useVitreousChain({
           throw new Error(check.reason || "execute_clawback reverted on-chain.");
         }
 
-        await refreshSpecimens();
-        vitreousAudio.playClawbackSealBreak();
-        emitPulse("clawback");
+        const readback = await refreshSpecimens();
+        const recorded = readback.some((item) => item.protocol_id === protocolId && item.clawback_executed);
+        if (recorded) {
+          vitreousAudio.playClawbackSealBreak();
+          emitPulse("clawback");
+        }
         setTxFeedback({
           phase: "FINALIZED",
           action: "clawback",
           txHash: String(txHash),
-          error: null,
+          error: recorded ? null : "Transaction finalized successfully. Decision readback was not verified.",
           targetProtocolId: protocolId,
         });
         setClawbackBusyId(null);
-        return true;
+        return recorded;
       } catch (err: unknown) {
         setClawbackBusyId(null);
         setTxFeedback((prev) => ({
